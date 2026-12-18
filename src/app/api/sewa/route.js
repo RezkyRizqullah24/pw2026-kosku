@@ -1,111 +1,34 @@
 /**
  * src/app/api/sewa/route.js
- * Endpoint utama Fitur 3 (REST API resource Sewa):
- * - GET  /api/sewa : Mengambil daftar sewa (ADMIN lihat semua, PENYEWA lihat miliknya, PENGELOLA ditolak 403).
- *                    Mendukung query ?status=MENGAJUKAN dan ?cari=kata_kunci.
- * - POST /api/sewa : Membuat pengajuan sewa kamar baru khusus PENYEWA (status awal: MENGAJUKAN).
+ * Endpoint daftar & pengajuan sewa (Fitur 3):
+ * - GET  /api/sewa : Daftar sewa (ADMIN lihat semua, PENYEWA lihat miliknya, PENGELOLA ditolak 403).
+ *                    Mendukung filter ?status=MENGAJUKAN dan pencarian ?cari=kata_kunci.
+ * - POST /api/sewa : Pengajuan sewa baru khusus PENYEWA (status awal: MENGAJUKAN).
  */
 
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
-
-// TODO: sesuaikan tanda { } jika export di prisma.js / auth.js menggunakan export default
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
-
 import { LABEL_STATUS_SEWA, validasiPengajuanSewa } from "@/lib/sewa-helper";
+import {
+  batalkanBookingKadaluarsa,
+  buatHttpError,
+  getSessionDanRole,
+} from "@/lib/sewa-server";
 
-// Helper untuk melempar error dengan status HTTP spesifik dari dalam transaksi Prisma
-function buatHttpError(message, httpStatus) {
-  const err = new Error(message);
-  err.httpStatus = httpStatus;
-  return err;
-}
-
-/**
- * Menjalankan logika auto-batal booking di sisi server (Aturan Bisnis #3 Planning v3.0):
- * Setiap pengajuan berstatus DISETUJUI yang sudah melewati bookingExpiredAt dan
- * tagihan AWAL-nya belum LUNAS akan diubah menjadi BATAL dan kamarnya kembali KOSONG.
- *
- * Catatan koordinasi dengan Fitur 4: jika nanti tim sepakat bukti yang berstatus
- * MENUNGGU_VERIFIKASI tidak boleh auto-batal, cukup tambahkan "MENUNGGU_VERIFIKASI"
- * ke dalam array `status: { in: ["LUNAS", "MENUNGGU_VERIFIKASI"] }` di bawah.
- */
-async function batalkanBookingKadaluarsa() {
-  const sekarang = new Date();
-
-  await prisma.$transaction(async (tx) => {
-    const daftarKadaluarsa = await tx.sewa.findMany({
-      where: {
-        status: "DISETUJUI",
-        bookingExpiredAt: { lt: sekarang },
-        tagihan: {
-          none: {
-            jenisTagihan: "AWAL",
-            status: "LUNAS",
-          },
-        },
-      },
-      select: { id: true, kamarId: true },
-    });
-
-    if (daftarKadaluarsa.length === 0) return;
-
-    const daftarSewaId = daftarKadaluarsa.map((item) => item.id);
-    const daftarKamarId = [...new Set(daftarKadaluarsa.map((item) => item.kamarId))];
-
-    // Ubah status sewa kadaluarsa menjadi BATAL (tambahkan guard status agar aman dari race condition)
-    await tx.sewa.updateMany({
-      where: {
-        id: { in: daftarSewaId },
-        status: "DISETUJUI",
-      },
-      data: { status: "BATAL" },
-    });
-
-    // Kembalikan status kamar ke KOSONG hanya jika tidak ada sewa aktif/disetujui lain di kamar itu
-    for (const kamarId of daftarKamarId) {
-      const masihTerpakai = await tx.sewa.findFirst({
-        where: {
-          kamarId,
-          status: { in: ["DISETUJUI", "AKTIF"] },
-        },
-        select: { id: true },
-      });
-
-      if (!masihTerpakai) {
-        await tx.kamar.updateMany({
-          where: { id: kamarId, status: "DIPESAN" },
-          data: { status: "KOSONG" },
-        });
-      }
-    }
-  });
-}
-
-/**
- * GET /api/sewa
- * Query param opsional:
- * - ?status=MENGAJUKAN|DISETUJUI|DITOLAK|AKTIF|SELESAI|BATAL
- * - ?cari=teks (cari berdasarkan noKontrak, nomor kamar, nama/no HP penyewa)
- */
 export async function GET(request) {
   try {
-    // 1. Cek sesi login Better Auth di server (Next.js 16 mewajibkan await headers())
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-
-    if (!session?.user?.id) {
+    // 1. Verifikasi sesi login dan role dari Better Auth
+    const authInfo = await getSessionDanRole();
+    if (!authInfo) {
       return NextResponse.json(
         { error: "Silakan login terlebih dahulu." },
         { status: 401 }
       );
     }
 
-    const role = String(session.user.role || "PENYEWA").toUpperCase();
+    const { session, role } = authInfo;
 
-    // Sesuai Planning v3.0: PENGELOLA hanya bertugas menangani keluhan terekap
+    // Role PENGELOLA hanya mengurus keluhan terekap, bukan transaksi sewa
     if (role === "PENGELOLA") {
       return NextResponse.json(
         { error: "Akses ditolak. Role PENGELOLA hanya dapat mengakses data keluhan." },
@@ -113,10 +36,10 @@ export async function GET(request) {
       );
     }
 
-    // 2. Jalankan auto-batal booking kadaluarsa sebelum membaca data sewa terbaru
+    // 2. Jalankan auto-batal untuk booking kedaluwarsa (tetap menahan MENUNGGU_VERIFIKASI & LUNAS)
     await batalkanBookingKadaluarsa();
 
-    // 3. Validasi filter query ?status= dan baca ?cari=
+    // 3. Validasi filter query ?status= dan baca kata kunci ?cari=
     const { searchParams } = new URL(request.url);
     const statusParam = searchParams.get("status");
     const cari = (searchParams.get("cari") || "").trim();
@@ -131,7 +54,7 @@ export async function GET(request) {
 
     const filterStatus = statusParam ? { status: statusParam } : {};
 
-    // 4. Role ADMIN dapat melihat seluruh pengajuan & data sewa kos
+    // 4. Role ADMIN melihat semua data sewa lengkap dengan info penyewa, kamar, dan ringkasan tagihan
     if (role === "ADMIN") {
       const daftarSewa = await prisma.sewa.findMany({
         where: {
@@ -215,26 +138,18 @@ export async function GET(request) {
   }
 }
 
-/**
- * POST /api/sewa
- * Membuat pengajuan sewa kamar baru (khusus role PENYEWA).
- * Status awal otomatis MENGAJUKAN, sedangkan status kamar tetap KOSONG sampai disetujui ADMIN.
- */
 export async function POST(request) {
   try {
-    // 1. Cek sesi login & pastikan hanya PENYEWA yang boleh mengajukan sewa
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-
-    if (!session?.user?.id) {
+    // 1. Wajib login sebagai PENYEWA
+    const authInfo = await getSessionDanRole();
+    if (!authInfo) {
       return NextResponse.json(
         { error: "Silakan login terlebih dahulu untuk mengajukan sewa." },
         { status: 401 }
       );
     }
 
-    const role = String(session.user.role || "PENYEWA").toUpperCase();
+    const { session, role } = authInfo;
     if (role !== "PENYEWA") {
       return NextResponse.json(
         { error: "Hanya akun PENYEWA yang dapat mengajukan sewa kamar." },
@@ -242,10 +157,10 @@ export async function POST(request) {
       );
     }
 
-    // 2. Pastikan kamar dari booking yang sudah lewat batas timer langsung kembali KOSONG
+    // 2. Pastikan kamar dari booking yang sudah lewat batas timer kembali KOSONG
     await batalkanBookingKadaluarsa();
 
-    // 3. Parsing JSON body secara aman (mengembalikan 400 jika JSON rusak)
+    // 3. Parsing JSON body secara aman (kembalikan 400 jika JSON rusak)
     let body;
     try {
       body = await request.json();
@@ -256,7 +171,7 @@ export async function POST(request) {
       );
     }
 
-    // 4. Cek apakah user sudah punya profil di tabel penyewa
+    // 4. Cek apakah akun ini sudah memiliki profil Penyewa (1 user = maksimal 1 profil penyewa)
     const penyewaLama = await prisma.penyewa.findUnique({
       where: { userId: session.user.id },
       select: { id: true },
@@ -276,7 +191,7 @@ export async function POST(request) {
 
     const { kamarId, tglMasuk, durasiBulan, profilPenyewa } = hasilValidasi.data;
 
-    // 5. Simpan secara atomik dalam transaksi (gagal satu -> batal semua)
+    // 5. Transaksi atomik: buat profil penyewa (bila belum ada) dan simpan pengajuan sewa
     const sewaBaru = await prisma.$transaction(async (tx) => {
       const kamar = await tx.kamar.findUnique({
         where: { id: kamarId },
@@ -294,7 +209,7 @@ export async function POST(request) {
         );
       }
 
-      // Gunakan profil yang ada, atau buat baru tanpa NIK/KTP (pakai tanggalLahir)
+      // Gunakan profil yang ada, atau buat baru tanpa NIK/KTP (memakai tanggalLahir)
       let penyewaId = penyewaLama?.id;
       if (!penyewaId) {
         const penyewaBaru = await tx.penyewa.create({
