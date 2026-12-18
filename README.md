@@ -17,14 +17,14 @@ Pembagian kerja dilakukan secara *end-to-end* per fitur (tampilan, logika server
 | Nama | NPM | Peran | Fitur yang Dipegang |
 | :--- | :--- | :--- | :--- |
 | Rezky Rizqullah | 243040037 | Ketua (Lead) | **Fitur 1:** Fondasi repo/DB/seed, autentikasi & role (Better Auth), layout publik & sidebar 3 role, beranda, `/tentang`, `not-found.js`, data penyewa Admin (`/admin/penyewa`), dan deploy awal Vercel |
-| Fauzan Muhammad Luthfi | — | Anggota | Belum dipilih (pilih Fitur 2–5) |
-| Muhammad Alvis Rafiffawaz | — | Anggota | Belum dipilih (pilih Fitur 2–5) |
-| Nugraha Putra Juliansyah | 243040036 | Anggota | Belum dipilih (pilih Fitur 2–5) |
-| Rizki Anugrah | 243040061 | Anggota | Belum dipilih (pilih Fitur 2–5) |
+| Fauzan Muhammad Luthfi | — | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
+| Muhammad Alvis Rafiffawaz | 243040046 | Anggota | **Fitur 3:** Pengajuan sewa tanpa KTP (`tanggal_lahir`, `tgl_masuk`, `durasi_bulan`), verifikasi Admin, timer booking 1–2 jam + auto-batal server, kontrak & berita acara serah terima kunci, REST API `/api/sewa` & uji Postman |
+| Nugraha Putra Juliansyah | 243040036 | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
+| Rizki Anugrah | 243040061 | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
 
 ### Slot Fitur 2–5 (Belum Di-assign)
 - **Fitur 2:** CRUD Kamar & Fasilitas (M:N), upload foto ke Supabase Storage, katalog `/kamar` (live search + filter), detail `/kamar/[id]`, dan integrasi 1 API publik (`loading.js` & `error.js`).
-- **Fitur 3:** Pengajuan sewa tanpa KTP (`tanggal_lahir`, `tgl_masuk`, `durasi_bulan`), verifikasi Admin, timer booking 1–2 jam + auto-batal server, kontrak & berita acara serah terima kunci, REST API `/api/sewa` & uji Postman.
+- ~~**Fitur 3:** Pengajuan sewa tanpa KTP (`tanggal_lahir`, `tgl_masuk`, `durasi_bulan`), verifikasi Admin, timer booking 1–2 jam + auto-batal server, kontrak & berita acara serah terima kunci, REST API `/api/sewa` & uji Postman.~~ *(Diambil oleh Muhammad Alvis Rafiffawaz)*
 - **Fitur 4:** Tagihan awal (deposit + bulan 1) & bulanan anti-duplikasi, status `TERLAMBAT` lewat 2 hari, upload & verifikasi bukti transfer (Supabase Storage), ringkasan `/admin`, opsional export PDF.
 - **Fitur 5:** Keluhan 3 role (`/penyewa/keluhan`, rekap mingguan `/admin/keluhan`, penanganan `/pengelola`), check-out & perhitungan deposit, REST API `/api/keluhan` & uji Postman.
 
@@ -46,7 +46,8 @@ Khusus untuk keperluan demo dan pengujian (bukan password pribadi).
 
 - **Selesai (PR #1 — merged ke `main`):** Inisialisasi Next.js 16 (`src/`), instalasi dependensi, konfigurasi Prisma ORM v6.19.3 & Better Auth, skema 11 tabel PostgreSQL (tanpa NIK/foto KTP, diganti `tanggal_lahir`), migrasi `20261218090518_init_skema_kos`, `prisma/seed.mjs` (10 kamar, 8 fasilitas, 3 akun demo), `.env.example`, dan `.gitignore`.
 - **Selesai (PR #2 — branch `feat/auth-dan-layout`):** Helper proteksi server (`auth-helper.js`), `TombolLogout.js`, `/login`, `/register`, `Navbar` & `Footer`, `SidebarDashboard`, layout proteksi & placeholder 3 role (`/admin`, `/penyewa`, `/pengelola`), beranda `/`, `/tentang`, `not-found.js`, serta `/admin/penyewa` (pencarian, pagination, `loading.js`, `error.js`).
-- **Berikutnya:** Deploy awal ke Vercel, pengerjaan paralel Fitur 2–5, integrasi API publik, koleksi Postman di `docs/`, dan ekspor gambar `docs/erd.png`.
+- **Berjalan (branch `feat/pengajuan-dan-sewa` — Fitur 3):** Helper validasi Zod & auto-batal booking server (`sewa-helper.js`, `sewa-server.js`), REST API `/api/sewa` & `/api/sewa/[id]` (GET/POST/PATCH/DELETE), serta halaman penyewa `/penyewa/ajukan` (form tanpa KTP & countdown timer booking 1–2 jam).
+- **Berikutnya:** Halaman Admin `/admin/sewa` (verifikasi, kontrak, & serah terima kunci), deploy awal ke Vercel, pengerjaan paralel Fitur 2, 4, 5, integrasi API publik, koleksi Postman di `docs/`, dan ekspor gambar `docs/erd.png`.
 
 ---
 
@@ -87,17 +88,19 @@ pw2026-kosku/
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/                 # /login & /register
-│   │   ├── admin/                  # Layout proteksi ADMIN, dashboard & /admin/penyewa
+│   │   ├── admin/                  # Layout proteksi ADMIN, dashboard, /admin/penyewa & /admin/sewa
 │   │   ├── pengelola/              # Layout proteksi PENGELOLA & panel keluhan
-│   │   ├── penyewa/                # Layout proteksi PENYEWA & dashboard penyewa
+│   │   ├── penyewa/                # Layout proteksi PENYEWA, dashboard & /penyewa/ajukan [Fitur 3]
 │   │   ├── kamar/                  # [Fitur 2] Katalog & detail kamar [id]
 │   │   ├── tentang/                # Halaman informasi & aturan singkat
-│   │   ├── api/auth/[...all]/      # Route Handler Better Auth
+│   │   ├── api/
+│   │   │   ├── auth/[...all]/      # Route Handler Better Auth
+│   │   │   └── sewa/               # [Fitur 3] Route Handler REST API sewa & [id]
 │   │   ├── layout.js               # Root layout
 │   │   ├── page.js                 # Beranda publik KosKu
 │   │   └── not-found.js            # Custom 404
-│   ├── components/                 # Navbar, NavbarClient, Footer, SidebarDashboard, TombolLogout
-│   └── lib/                        # prisma.js, auth.js, auth-client.js, auth-helper.js
+│   ├── components/                 # Navbar, NavbarClient, Footer, SidebarDashboard, TombolLogout, sewa/
+│   └── lib/                        # prisma.js, auth.js, auth-client.js, auth-helper.js, sewa-helper.js, sewa-server.js
 ├── .env.example                    # Template nama variabel environment (tanpa nilai)
 ├── .gitignore
 └── README.md
@@ -118,10 +121,10 @@ pw2026-kosku/
    ```
 3. **Siapkan environment variable:**
    Salin `.env.example` menjadi `.env`, lalu isi nilainya (jangan pernah commit `.env`):
-   - `DATABASE_URL` — connection string Transaction Pooler Supabase (port `6543` + `?pgbouncer=true`)
-   - `DIRECT_URL` — connection string Session Pooler / Direct Supabase (port `5432`)
-   - `BETTER_AUTH_SECRET` — generate baru dengan `npx auth secret`
-   - `BETTER_AUTH_URL` — `http://localhost:3000` (untuk lokal)
+- `DATABASE_URL` — connection string Transaction Pooler Supabase (port `6543` + `?pgbouncer=true`)
+- `DIRECT_URL` — connection string Session Pooler / Direct Supabase (port `5432`)
+- `BETTER_AUTH_SECRET` — generate baru dengan `npx auth secret`
+- `BETTER_AUTH_URL` — `http://localhost:3000` (untuk lokal)
 4. **Generate Prisma Client:**
    ```bash
    npx prisma generate
@@ -152,8 +155,10 @@ Catatan seluruh penggunaan AI zona kuning oleh anggota tim.
 
 | Tanggal | Anggota | Tool | Untuk apa | File / fitur |
 | :--- | :--- | :--- | :--- | :--- |
-| 2026-12-18 | Rezky Rizqullah | Gemini | Bantuan halaman data Penyewa dengan loading skeleton, dan error codingan | `src/app/admin/penyewa/page.js`, `loading.js`|
+| 2026-12-18 | Rezky Rizqullah | Gemini | Bantuan halaman data Penyewa dengan loading skeleton, dan error codingan | `src/app/admin/penyewa/page.js`, `loading.js` |
 | 2026-12-18 | Rezky Rizqullah | Gemini | Penyusunan struktur awal README.md | `README.md` |
+| 2026-12-18 | Muhammad Alvis Rafiffawaz | Gemini | Helper validasi Zod, auto-batal booking server (tahan `MENUNGGU_VERIFIKASI` & `LUNAS`), dan Route Handler REST API sewa (`GET`/`POST`/`PATCH`/`DELETE`) | `src/lib/sewa-helper.js`, `src/lib/sewa-server.js`, `src/app/api/sewa/route.js`, `src/app/api/sewa/[id]/route.js` |
+| 2026-12-18 | Muhammad Alvis Rafiffawaz | Gemini | Halaman pengajuan sewa tanpa KTP, komponen form, daftar riwayat sewa, dan countdown timer booking 1–2 jam (`loading.js` & `error.js`) | `src/app/penyewa/ajukan/*`, `src/components/sewa/*`, `src/app/penyewa/layout.js` |
 
 ---
 
