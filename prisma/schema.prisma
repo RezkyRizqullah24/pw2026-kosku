@@ -1,0 +1,228 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id               String    @id
+  name             String
+  email            String
+  emailVerified    Boolean   @default(false)
+  image            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  role             String?   @default("PENYEWA")
+  sessions         Session[]
+  accounts         Account[]
+  penyewa          Penyewa?
+  keluhanDitangani Keluhan[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+enum StatusKamar {
+  KOSONG
+  DIPESAN
+  TERISI
+}
+
+enum StatusSewa {
+  MENGAJUKAN
+  DISETUJUI
+  DITOLAK
+  AKTIF
+  SELESAI
+  BATAL
+}
+
+enum JenisTagihan {
+  AWAL
+  BULANAN
+}
+
+enum StatusTagihan {
+  BELUM_BAYAR
+  MENUNGGU_VERIFIKASI
+  LUNAS
+  TERLAMBAT
+}
+
+enum StatusVerifikasi {
+  MENUNGGU
+  VALID
+  DITOLAK
+}
+
+enum StatusKeluhan {
+  DIAJUKAN
+  DITOLAK
+  TEREKAP
+  DIPROSES
+  SELESAI
+}
+
+model Penyewa {
+  id            Int      @id @default(autoincrement())
+  userId        String   @unique @map("user_id")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nama          String
+  tanggalLahir  DateTime @db.Date @map("tanggal_lahir")
+  noHp          String   @map("no_hp")
+  email         String
+  alamatAsal    String   @map("alamat_asal")
+  kontakDarurat String   @map("kontak_darurat")
+  pekerjaan     String
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  sewa Sewa[]
+
+  @@map("penyewa")
+}
+
+model Fasilitas {
+  id    Int     @id @default(autoincrement())
+  nama  String  @unique
+  kamar Kamar[]
+
+  @@map("fasilitas")
+}
+
+model Kamar {
+  id             Int         @id @default(autoincrement())
+  nomor          String      @unique
+  hargaPerBulan  Int         @map("harga_per_bulan")
+  nominalDeposit Int         @map("nominal_deposit")
+  fotoUrl        String?     @map("foto_url")
+  status         StatusKamar @default(KOSONG)
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  fasilitas Fasilitas[]
+  sewa      Sewa[]
+
+  @@map("kamar")
+}
+
+model Sewa {
+  id               Int        @id @default(autoincrement())
+  penyewaId        Int        @map("penyewa_id")
+  penyewa          Penyewa    @relation(fields: [penyewaId], references: [id], onDelete: Cascade)
+  kamarId          Int        @map("kamar_id")
+  kamar            Kamar      @relation(fields: [kamarId], references: [id])
+  tglMasuk         DateTime   @db.Date @map("tgl_masuk")
+  durasiBulan      Int        @map("durasi_bulan")
+  bookingExpiredAt DateTime?  @map("booking_expired_at")
+  noKontrak        String?    @unique @map("no_kontrak")
+  tglKontrak       DateTime?  @db.Date @map("tgl_kontrak")
+  jumlahKunci      Int?       @map("jumlah_kunci")
+  beritaAcara      String?    @map("berita_acara")
+  tglKeluar        DateTime?  @db.Date @map("tgl_keluar")
+  depositKembali   Int?       @map("deposit_kembali")
+  status           StatusSewa @default(MENGAJUKAN)
+  alasanTolak      String?    @map("alasan_tolak")
+  createdAt        DateTime   @default(now()) @map("created_at")
+
+  tagihan Tagihan[]
+  keluhan Keluhan[]
+
+  @@map("sewa")
+}
+
+model Tagihan {
+  id           Int           @id @default(autoincrement())
+  sewaId       Int           @map("sewa_id")
+  sewa         Sewa          @relation(fields: [sewaId], references: [id], onDelete: Cascade)
+  jenisTagihan JenisTagihan  @map("jenis_tagihan")
+  periode      String
+  jumlah       Int
+  jatuhTempo   DateTime      @db.Date @map("jatuh_tempo")
+  status       StatusTagihan @default(BELUM_BAYAR)
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  pembayaran Pembayaran[]
+
+  @@unique([sewaId, periode])
+  @@map("tagihan")
+}
+
+model Pembayaran {
+  id               Int              @id @default(autoincrement())
+  tagihanId        Int              @map("tagihan_id")
+  tagihan          Tagihan          @relation(fields: [tagihanId], references: [id], onDelete: Cascade)
+  tglBayar         DateTime         @default(now()) @map("tgl_bayar")
+  buktiTransfer    String           @map("bukti_transfer")
+  statusVerifikasi StatusVerifikasi @default(MENUNGGU) @map("status_verifikasi")
+  catatanTolak     String?          @map("catatan_tolak")
+
+  @@map("pembayaran")
+}
+
+model Keluhan {
+  id               Int           @id @default(autoincrement())
+  sewaId           Int           @map("sewa_id")
+  sewa             Sewa          @relation(fields: [sewaId], references: [id], onDelete: Cascade)
+  kategori         String
+  isi              String
+  fotoKeluhan      String?       @map("foto_keluhan")
+  periodeRekap     String?       @map("periode_rekap")
+  status           StatusKeluhan @default(DIAJUKAN)
+  catatanPerbaikan String?       @map("catatan_perbaikan")
+  ditanganiOlehId  String?       @map("ditangani_oleh")
+  ditanganiOleh    User?         @relation(fields: [ditanganiOlehId], references: [id], onDelete: SetNull)
+  createdAt        DateTime      @default(now()) @map("created_at")
+
+  @@map("keluhan")
+}
