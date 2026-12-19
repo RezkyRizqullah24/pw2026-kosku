@@ -162,6 +162,8 @@ Catatan seluruh penggunaan AI zona kuning oleh anggota tim.
 | 2026-12-18 | Muhammad Alvis Rafiffawaz | Gemini | Brainstorming untuk verifikasi dan validasi coding| `app/admin/sewa/[id]/*`, `src/components/sewa/*` |
 | 2026-12-19 | Rizki Anugerah | Claude | Validasi Zod dan cek syarat pengajuan keluhan | `src/lib/keluhan-helper.js`, `src/lib/keluhan-server.js` |
 | 2026-12-19 | Rizki Anugerah | Claude | Route Handler REST API keluhan (GET, POST) | `src/app/api/keluhan/route.js` |
+| 2026-12-19 | Rizki Anugerah | Claude | Halaman keluhan penyewa (form, riwayat, loading, error) | `src/app/penyewa/keluhan/*`, `src/components/keluhan/FormKeluhan.js` |
+| 2026-12-19 | Rizki Anugerah | Claude | REST API detail keluhan (GET, PATCH alur status, DELETE) dan aturan transisi status | `src/app/api/keluhan/[id]/route.js`, `src/lib/keluhan-helper.js` |
 ---
 
 ## Fitur Eksplorasi yang Diklaim
