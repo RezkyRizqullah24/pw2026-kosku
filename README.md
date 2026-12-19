@@ -20,7 +20,7 @@ Pembagian kerja dilakukan secara *end-to-end* per fitur (tampilan, logika server
 | Fauzan Muhammad Luthfi | — | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
 | Muhammad Alvis Rafiffawaz | 243040046 | Anggota | **Fitur 3:** Pengajuan sewa tanpa KTP (`tanggal_lahir`, `tgl_masuk`, `durasi_bulan`), verifikasi Admin, timer booking 1–2 jam + auto-batal server, kontrak & berita acara serah terima kunci, REST API `/api/sewa` & uji Postman |
 | Nugraha Putra Juliansyah | 243040036 | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
-| Rizki Anugrah | 243040061 | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
+| Rizki Anugerah | 243040061 | Anggota | Fitur 5 |
 
 ### Slot Fitur 2–5 (Belum Di-assign)
 - **Fitur 2:** CRUD Kamar & Fasilitas (M:N), upload foto ke Supabase Storage, katalog `/kamar` (live search + filter), detail `/kamar/[id]`, dan integrasi 1 API publik (`loading.js` & `error.js`).
@@ -160,7 +160,8 @@ Catatan seluruh penggunaan AI zona kuning oleh anggota tim.
 | 2026-12-18 | Muhammad Alvis Rafiffawaz | Gemini | Helper validasi Zod, auto-batal booking server (tahan `MENUNGGU_VERIFIKASI` & `LUNAS`), dan Route Handler REST API sewa (`GET`/`POST`/`PATCH`/`DELETE`) | `src/lib/sewa-helper.js`, `src/lib/sewa-server.js`, `src/app/api/sewa/route.js`, `src/app/api/sewa/[id]/route.js` |
 | 2026-12-18 | Muhammad Alvis Rafiffawaz | Gemini | Brainstorming halaman pengajuan sewa tanpa KTP, komponen form, daftar riwayat sewa, dan countdown timer booking 1–2 jam | `src/app/penyewa/ajukan/page.js`, `src/components/sewa/*` |
 | 2026-12-18 | Muhammad Alvis Rafiffawaz | Gemini | Brainstorming untuk verifikasi dan validasi coding| `app/admin/sewa/[id]/*`, `src/components/sewa/*` |
-
+| 2026-12-19 | Rizki Anugerah | Claude | Validasi Zod dan cek syarat pengajuan keluhan | `src/lib/keluhan-helper.js`, `src/lib/keluhan-server.js` |
+| 2026-12-19 | Rizki Anugerah | Claude | Route Handler REST API keluhan (GET, POST) | `src/app/api/keluhan/route.js` |
 ---
 
 ## Fitur Eksplorasi yang Diklaim
