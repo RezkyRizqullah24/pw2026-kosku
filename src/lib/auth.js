@@ -19,4 +19,12 @@ export const auth = betterAuth({
       },
     },
   },
+  baseURL: {
+    allowedHosts: [
+      "localhost:3000",
+      "pw2026-kosku.vercel.app",
+      "*.vercel.app",
+    ],
+    protocol: process.env.NODE_ENV === "development" ? "http" : "https",
+  }
 });
