@@ -68,3 +68,55 @@ export async function uploadBuktiAction(formData) {
     "Bukti transfer berhasil diunggah, menunggu verifikasi Admin",
   );
 }
+
+export async function verifikasiPembayaranAction(formData) {
+  await wajibRole(["ADMIN"]);
+
+  const pembayaranId = Number(formData.get("pembayaranId"));
+  const aksi = formData.get("aksi");
+  const catatan = String(formData.get("catatan") || "").trim();
+
+  const balik = (kunci, pesan) =>
+    redirect(`/admin/pembayaran?${kunci}=${encodeURIComponent(pesan)}`);
+
+  if (!Number.isInteger(pembayaranId) || !["VALID", "DITOLAK"].includes(aksi)) {
+    balik("error", "Data tidak valid");
+  }
+  if (aksi === "DITOLAK" && !catatan) {
+    balik("error", "Alasan penolakan wajib diisi");
+  }
+
+  const pembayaran = await prisma.pembayaran.findUnique({
+    where: { id: pembayaranId },
+  });
+  if (!pembayaran) balik("error", "Pembayaran tidak ditemukan");
+  if (pembayaran.statusVerifikasi !== "MENUNGGU") {
+    balik("error", "Pembayaran ini sudah diverifikasi");
+  }
+
+  // VALID  -> pembayaran VALID, tagihan LUNAS
+  // DITOLAK -> pembayaran DITOLAK, tagihan kembali BELUM_BAYAR (penyewa bisa upload ulang)
+  await prisma.$transaction([
+    prisma.pembayaran.update({
+      where: { id: pembayaranId },
+      data: {
+        statusVerifikasi: aksi,
+        catatanTolak: aksi === "DITOLAK" ? catatan : null,
+      },
+    }),
+    prisma.tagihan.update({
+      where: { id: pembayaran.tagihanId },
+      data: { status: aksi === "VALID" ? "LUNAS" : "BELUM_BAYAR" },
+    }),
+  ]);
+
+  revalidatePath("/admin/pembayaran");
+  revalidatePath("/admin/tagihan");
+  revalidatePath("/penyewa/tagihan");
+  balik(
+    "sukses",
+    aksi === "VALID"
+      ? "Pembayaran diverifikasi, tagihan lunas"
+      : "Pembayaran ditolak, penyewa dapat mengunggah ulang",
+  );
+}
