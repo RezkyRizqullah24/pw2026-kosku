@@ -5,8 +5,8 @@ Aplikasi web manajemen kos (studi kasus **SK-08**) berbasis fullstack **Next.js 
 - **Tim** : [Nama Tim Berbasis Teknologi — beda dari nama aplikasi "KosKu"]
 - **Kelompok** : Kelompok 2
 - **Live** : [https://nama-project.vercel.app — isi setelah deploy Vercel]
-- **Repository** : https://github.com/RezkyRizqullah24/pw2026-kosku *(sesuaikan setelah rename dari `pw26-kosku`)*
-- **Mentor** : [Nama Mentor]
+- **Repository** : https://github.com/RezkyRizqullah24/pw2026-kosku
+- **Mentor** : Kang Hilman
 
 ---
 
@@ -17,7 +17,7 @@ Pembagian kerja dilakukan secara *end-to-end* per fitur (tampilan, logika server
 | Nama | NPM | Peran | Fitur yang Dipegang |
 | :--- | :--- | :--- | :--- |
 | Rezky Rizqullah | 243040037 | Ketua (Lead) | **Fitur 1:** Fondasi repo/DB/seed, autentikasi & role (Better Auth), layout publik & sidebar 3 role, beranda, `/tentang`, `not-found.js`, data penyewa Admin (`/admin/penyewa`), dan deploy awal Vercel |
-| Fauzan Muhammad Luthfi | — | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
+| Fauzan Muhammad Luthfi | 243040043 | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
 | Muhammad Alvis Rafiffawaz | 243040046 | Anggota | **Fitur 3:** Pengajuan sewa tanpa KTP (`tanggal_lahir`, `tgl_masuk`, `durasi_bulan`), verifikasi Admin, timer booking 1–2 jam + auto-batal server, kontrak & berita acara serah terima kunci, REST API `/api/sewa` & uji Postman |
 | Nugraha Putra Juliansyah | 243040036 | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
 | Rizki Anugerah | 243040061 | Anggota | Fitur 5 |
