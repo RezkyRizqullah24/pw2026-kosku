@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { wajibRole } from "@/lib/auth-helper";
 import FormKamar from "@/components/FormKamar";
 import TombolHapus from "@/components/TombolHapus";
+import KelolaFasilitas from "@/components/KelolaFasilitas";
 
 export const metadata = { title: "Kamar & Fasilitas" };
 
@@ -135,6 +136,10 @@ export default async function AdminKamarPage({ searchParams }) {
           kamar={dipilih}
           semuaFasilitas={semuaFasilitas}
         />
+      </section>
+
+      <section className={KARTU}>
+        <KelolaFasilitas daftar={semuaFasilitas} />
       </section>
     </div>
   );
