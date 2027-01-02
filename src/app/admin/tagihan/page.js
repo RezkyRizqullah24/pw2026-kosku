@@ -72,16 +72,30 @@ export default async function AdminTagihanPage({ searchParams }) {
     return `/admin/tagihan?${q.toString()}`;
   };
 
+  // Tautan unduh PDF mengikuti filter yang sedang aktif
+  const urlPdf = `/api/tagihan/laporan?${new URLSearchParams({
+    ...(cari ? { cari } : {}),
+    ...(status ? { status } : {}),
+  }).toString()}`;
+
   return (
     <main className="mx-auto max-w-5xl p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Tagihan</h1>
-        <Link
-          href="/admin/pembayaran"
-          className="rounded-lg border px-3 py-2 text-sm hover:bg-gray-50"
-        >
-          Verifikasi Pembayaran
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={urlPdf}
+            className="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700"
+          >
+            Unduh PDF
+          </a>
+          <Link
+            href="/admin/pembayaran"
+            className="rounded-lg border px-3 py-2 text-sm hover:bg-gray-50"
+          >
+            Verifikasi Pembayaran
+          </Link>
+        </div>
       </div>
 
       <div className="mb-4 rounded-lg border bg-red-50 p-4 text-sm">
