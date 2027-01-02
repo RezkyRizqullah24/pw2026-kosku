@@ -17,13 +17,13 @@ Pembagian kerja dilakukan secara *end-to-end* per fitur (tampilan, logika server
 | Nama | NPM | Peran | Fitur yang Dipegang |
 | :--- | :--- | :--- | :--- |
 | Rezky Rizqullah | 243040037 | Ketua (Lead) | **Fitur 1:** Fondasi repo/DB/seed, autentikasi & role (Better Auth), layout publik & sidebar 3 role, beranda, `/tentang`, `not-found.js`, data penyewa Admin (`/admin/penyewa`), dan deploy awal Vercel |
-| Fauzan Muhammad Luthfi | 243040043 | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
+| Fauzan Muhammad Luthfi | 243040043 | Anggota | **Fitur 2:** CRUD kamar & fasilitas, upload foto kamar ke Supabase Storage, katalog `/kamar`, detail `/kamar/[id]`, REST API `/api/kamar`, cuaca Open-Meteo |
 | Muhammad Alvis Rafiffawaz | 243040046 | Anggota | **Fitur 3:** Pengajuan sewa tanpa KTP (`tanggal_lahir`, `tgl_masuk`, `durasi_bulan`), verifikasi Admin, timer booking 1–2 jam + auto-batal server, kontrak & berita acara serah terima kunci, REST API `/api/sewa` & uji Postman |
 | Nugraha Putra Juliansyah | 243040036 | Anggota | Belum dipilih (pilih Fitur 2, 4, 5) |
 | Rizki Anugerah | 243040061 | Anggota | Fitur 5 |
 
 ### Slot Fitur 2–5 (Belum Di-assign)
-- **Fitur 2:** CRUD Kamar & Fasilitas (M:N), upload foto ke Supabase Storage, katalog `/kamar` (live search + filter), detail `/kamar/[id]`, dan integrasi 1 API publik (`loading.js` & `error.js`).
+- ~~**Fitur 2:** CRUD kamar & fasilitas, katalog, detail, dan API publik.~~ *(Diambil oleh Fauzan Muhammad Luthfi)*
 - ~~**Fitur 3:** Pengajuan sewa tanpa KTP (`tanggal_lahir`, `tgl_masuk`, `durasi_bulan`), verifikasi Admin, timer booking 1–2 jam + auto-batal server, kontrak & berita acara serah terima kunci, REST API `/api/sewa` & uji Postman.~~ *(Diambil oleh Muhammad Alvis Rafiffawaz)*
 - **Fitur 4:** Tagihan awal (deposit + bulan 1) & bulanan anti-duplikasi, status `TERLAMBAT` lewat 2 hari, upload & verifikasi bukti transfer (Supabase Storage), ringkasan `/admin`, opsional export PDF.
 - **Fitur 5:** Keluhan 3 role (`/penyewa/keluhan`, rekap mingguan `/admin/keluhan`, penanganan `/pengelola`), check-out & perhitungan deposit, REST API `/api/keluhan` & uji Postman.
@@ -72,7 +72,7 @@ Ringkasan skema database (**11 tabel + 6 enum PostgreSQL** di `prisma/schema.pri
 - **Cloud Storage:** Supabase Storage *(direncanakan untuk foto kamar, bukti bayar, dan foto keluhan)*
 - **Autentikasi & Validasi:** Better Auth (email/password ter-hash + cek role di server), Zod
 - **Deploy & Pengujian API:** Vercel, Postman (koleksi diekspor ke `docs/`)
-- **API Publik:** *[Belum dikunci tim — rencana: Open-Meteo (cuaca sekitar kos) atau API Wilayah Indonesia (`emsifa`) di Server Component Fitur 2 lengkap dengan `loading.js` & `error.js`]*
+- **API Publik:** [Open-Meteo](https://open-meteo.com) (cuaca sekitar kos), diambil di Server Component `src/app/kamar/[id]/Cuaca.js` dengan `loading.js` & `error.js`
 
 ---
 
@@ -125,6 +125,8 @@ pw2026-kosku/
 - `DIRECT_URL` — connection string Session Pooler / Direct Supabase (port `5432`)
 - `BETTER_AUTH_SECRET` — generate baru dengan `npx auth secret`
 - `BETTER_AUTH_URL` — `http://localhost:3000` (untuk lokal)
+- `NEXT_PUBLIC_SUPABASE_URL` — URL proyek Supabase
+- `SUPABASE_SERVICE_ROLE_KEY` — kunci rahasia Supabase untuk upload file (khusus server)
 4. **Generate Prisma Client:**
    ```bash
    npx prisma generate
@@ -166,6 +168,11 @@ Catatan seluruh penggunaan AI zona kuning oleh anggota tim.
 | 2026-12-19 | Rizki Anugerah | Claude | REST API detail keluhan (GET, PATCH alur status, DELETE) dan aturan transisi status | `src/app/api/keluhan/[id]/route.js`, `src/lib/keluhan-helper.js` |
 | 2026-12-19 | Rizki Anugerah | Claude | Halaman admin verifikasi dan rekap keluhan (daftar, filter status, aksi) | `src/app/admin/keluhan/*`, `src/components/keluhan/AksiKeluhanAdmin.js` |
 | 2026-12-19 | Rizki Anugerah | Claude | Dashboard pengelola penanganan keluhan (filter status/kamar, aksi proses dan selesai) | `src/app/pengelola/page.js`, `src/components/keluhan/AksiKeluhanPengelola.js` |
+| 2027-01-01 | Fauzan Muhammad Luthfi | Claude | Validasi kamar dan fasilitas | `src/lib/kamar-helper.js` |
+| 2027-01-01 | Fauzan Muhammad Luthfi | Claude | Katalog dan detail kamar | `src/app/kamar/*`, `src/components/DaftarKamar.js` |
+| 2027-01-02 | Fauzan Muhammad Luthfi | Claude | CRUD kamar & fasilitas admin, upload foto | `src/app/admin/kamar/*`, `src/components/FormKamar.js`, `TombolHapus.js`, `KelolaFasilitas.js`, `src/lib/foto-kamar.js` |
+| 2027-01-02 | Fauzan Muhammad Luthfi | Claude | REST API kamar dan panduan tes Postman | `src/app/api/kamar/*`, `src/lib/api-kamar.js` |
+| 2027-01-02 | Fauzan Muhammad Luthfi | Claude | Info cuaca, loading, dan error | `src/app/kamar/[id]/*` |
 
 ---
 
