@@ -17,6 +17,14 @@ export default function FormKamar({ kamar, semuaFasilitas }) {
   const terpilih =
     state.nilai?.fasilitas ?? kamar?.fasilitas.map((f) => f.id) ?? [];
 
+  // Tolak lebih awal supaya file besar tidak sampai dikirim ke server
+  function cekUkuran(e) {
+    if (e.target.files[0]?.size > 2 * 1024 * 1024) {
+      window.alert("Ukuran foto maksimal 2 MB");
+      e.target.value = "";
+    }
+  }
+
   return (
     <form action={action} className="space-y-4 text-sm">
       <h2 className="font-bold">
@@ -53,6 +61,22 @@ export default function FormKamar({ kamar, semuaFasilitas }) {
           </label>
         ))}
       </fieldset>
+
+      <label className="block">
+        Foto kamar (JPG, PNG, atau WEBP, maks. 2 MB)
+        <input
+          type="file"
+          name="foto"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={cekUkuran}
+          className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2"
+        />
+        {kamar?.fotoUrl && (
+          <span className="text-slate-500">
+            Kosongkan jika foto tidak diganti.
+          </span>
+        )}
+      </label>
 
       {state.pesan && <p className="text-red-700">{state.pesan}</p>}
 
