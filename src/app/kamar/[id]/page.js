@@ -1,3 +1,4 @@
+import Cuaca from "./Cuaca";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
@@ -70,6 +71,8 @@ export default async function DetailKamarPage({ params }) {
                 ))}
               </div>
             </section>
+
+            <Cuaca />
           </div>
 
           <section className="rounded-xl border border-slate-200 bg-white p-5">
