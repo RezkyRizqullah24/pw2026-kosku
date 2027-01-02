@@ -166,6 +166,7 @@ Catatan seluruh penggunaan AI zona kuning oleh anggota tim.
 | 2026-12-19 | Rizki Anugerah | Claude | REST API detail keluhan (GET, PATCH alur status, DELETE) dan aturan transisi status | `src/app/api/keluhan/[id]/route.js`, `src/lib/keluhan-helper.js` |
 | 2026-12-19 | Rizki Anugerah | Claude | Halaman admin verifikasi dan rekap keluhan (daftar, filter status, aksi) | `src/app/admin/keluhan/*`, `src/components/keluhan/AksiKeluhanAdmin.js` |
 | 2026-12-19 | Rizki Anugerah | Claude | Dashboard pengelola penanganan keluhan (filter status/kamar, aksi proses dan selesai) | `src/app/pengelola/page.js`, `src/components/keluhan/AksiKeluhanPengelola.js` |
+| 2027-01-02 | Rizki Anugrah | Claude | Alur check-out dan hitung deposit (helper, Server Action, halaman penyewa dan admin) | `src/lib/checkout-helper.js`, `src/lib/checkout-server.js`, `src/app/penyewa/checkout/*`, `src/app/admin/checkout/*` |
 
 ---
 
